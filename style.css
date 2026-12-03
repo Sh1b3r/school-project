@@ -1,0 +1,50 @@
+:root {
+    --bg-color: #EBE4BE;
+    --text-color: #0FC700;
+    --accent-color: #0FC700;
+    --btn-text-color: #EBE4BE;
+}
+
+body.dark-theme {
+    --bg-color: #141B41;
+    --text-color: #F038FF;
+    --accent-color: #F038FF;
+    --btn-text-color: #141B41;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+button {
+    background-color: var(--accent-color);
+    color: var(--btn-text-color);
+    border: 2px solid var(--accent-color);
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.content {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    min-height: 100dvh;
+    font-family: 'Times New Roman', Times, serif;
+    padding: 16px;
+    gap: 20px;
+}

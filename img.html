@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Just Better Images</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            display: flex;
+            min-height: 100dvh;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #141B41;
+            color: #F5F6FA;
+        }
+
+        /* Сайдбар */
+        .sidebar {
+            width: 300px;
+            padding: 20px;
+            background: #0d122e;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .sidebar h2 {
+            font-size: 18px;
+            color: #F038FF;
+        }
+
+        .group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label.title {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        select,
+        input[type="range"] {
+            width: 100%;
+        }
+
+        select {
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #141B41;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .actions {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        button {
+            padding: 11px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #applyBtn {
+            background: #28357a;
+            color: #fff;
+        }
+
+        #goDownloadBtn {
+            background: #F038FF;
+            color: #141B41;
+        }
+
+        /* Основная область */
+        .workspace {
+            flex: 1;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .meta {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 75dvh;
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+            background: repeating-conic-gradient(#222 0% 25%, #2d2d2d 0% 50%) 50% / 20px 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <h2>Налаштунки покращення</h2>
+        <div class="group">
+            <label class="title" for="resolutionSelect">Роздільна здатність (по висоті)</label>
+            <select id="resolutionSelect">
+                <option value="720">720p (HD — 720px)</option>
+                <option value="1080">1080p (Full HD — 1080px)</option>
+                <option value="1440" selected>1440p (2K / QHD — 1440px)</option>
+                <option value="2160">2160p (4K UHD — 2160px)</option>
+            </select>
+        </div>
+
+        <div class="group">
+            <span class="title">Технічні методи</span>
+
+            <label class="check">
+                <input type="checkbox" id="hqSmooth" checked />
+                Високоякісна інтерполяція
+            </label>
+
+            <label class="check">
+                <input type="checkbox" id="softDenoise" />
+                Легке сглажування шуму
+            </label>
+
+            <label class="check">
+                <input type="checkbox" id="edgeBoost" checked />
+                Підкреслення чіткості та якості
+            </label>
+        </div>
+
+        <!-- Интенсивность резкости / контраста -->
+        <div class="group">
+            <label class="title" for="sharpnessRange">
+                Сила різкости/контрасту: <span id="sharpnessValue">115%</span>
+            </label>
+            <input id="sharpnessRange" type="range" min="100" max="160" value="115" />
+        </div>
+
+        <div class="actions">
+            <button type="button" id="applyBtn">Застосувати на полотні</button>
+            <button type="button" id="goDownloadBtn">Покращити якість</button>
+        </div>
+    </aside>
+
+    <main class="workspace">
+        <div class="meta" id="infoText">Загрузка зображення...</div>
+        <canvas id="previewCanvas"></canvas>
+    </main>
+
+    <script>
+        const srcData = sessionStorage.getItem('selectedImage');
+        const fileName = sessionStorage.getItem('selectedImageName') || 'image.png';
+
+        const resolutionSelect = document.getElementById('resolutionSelect');
+        const hqSmooth = document.getElementById('hqSmooth');
+        const softDenoise = document.getElementById('softDenoise');
+        const edgeBoost = document.getElementById('edgeBoost');
+        const sharpnessRange = document.getElementById('sharpnessRange');
+        const sharpnessValue = document.getElementById('sharpnessValue');
+        const applyBtn = document.getElementById('applyBtn');
+        const goDownloadBtn = document.getElementById('goDownloadBtn');
+        const infoText = document.getElementById('infoText');
+        const canvas = document.getElementById('previewCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const sourceImg = new Image();
+
+        if (!srcData) {
+            infoText.textContent = 'Картинка не найдена. Вернитесь на главную и выберите файл.';
+            goDownloadBtn.disabled = true;
+        } else {
+            sourceImg.onload = () => renderProcessed();
+            sourceImg.src = srcData;
+        }
+
+        sharpnessRange.addEventListener('input', () => {
+            sharpnessValue.textContent = `${sharpnessRange.value}%`;
+        });
+
+        function renderProcessed() {
+            if (!sourceImg.complete || !sourceImg.naturalWidth) return;
+
+            const targetHeight = Number(resolutionSelect.value); // например, 1440
+            const aspectRatio = sourceImg.naturalWidth / sourceImg.naturalHeight;
+            const targetWidth = Math.round(targetHeight * aspectRatio);
+
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
+
+            ctx.save();
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = hqSmooth.checked ? 'high' : 'low';
+
+            // Комбинация фильтров Canvas (сглаживание шума + контраст/чёткость)
+            const filters = [];
+            if (softDenoise.checked) {
+                filters.push('blur(0.4px)');
+            }
+            if (edgeBoost.checked) {
+                const boost = Number(sharpnessRange.value);
+                filters.push(`contrast(${boost}%)`, `saturate(${Math.min(130, 100 + (boost - 100) * 0.4)}%)`);
+            }
+            ctx.filter = filters.length ? filters.join(' ') : 'none';
+
+            ctx.drawImage(sourceImg, 0, 0, targetWidth, targetHeight);
+            ctx.restore();
+
+            infoText.textContent =
+                `Исходник: ${sourceImg.naturalWidth}×${sourceImg.naturalHeight} → ` +
+                `Результат: ${targetWidth}×${targetHeight} (${targetHeight}p)`;
+        }
+
+        applyBtn.addEventListener('click', renderProcessed);
+        resolutionSelect.addEventListener('change', renderProcessed);
+        hqSmooth.addEventListener('change', renderProcessed);
+        softDenoise.addEventListener('change', renderProcessed);
+        edgeBoost.addEventListener('change', renderProcessed);
+        sharpnessRange.addEventListener('change', renderProcessed);
+
+        goDownloadBtn.addEventListener('click', () => {
+            renderProcessed();
+            try {
+                const processedDataUrl = canvas.toDataURL('image/png');
+                sessionStorage.setItem('processedImage', processedDataUrl);
+                sessionStorage.setItem('processedFileName', `enhanced_${targetHeightLabel()}_${fileName.replace(/\.[^.]+$/, '')}.png`);
+                window.location.href = 'download.html';
+            } catch (err) {
+                alert('Изображение слишком большое для локального переноса через sessionStorage. Попробуйте меньшее разрешение (например, 720p или 1080p).');
+            }
+        });
+
+        function targetHeightLabel() {
+            return `${resolutionSelect.value}p`;
+        }
+    </script>
+</body>
+
+</html>
