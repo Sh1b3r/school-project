@@ -4,73 +4,11 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
     <title>Завантажити результат — Just Better Images</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            min-height: 100dvh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-            padding: 24px;
-            font-family: system-ui, -apple-system, sans-serif;
-            background: #141B41;
-            color: #F5F6FA;
-            text-align: center;
-        }
-
-        img {
-            max-width: 90vw;
-            max-height: 65dvh;
-            border-radius: 10px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-        }
-
-        .btns {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        a.btn,
-        button {
-            padding: 12px 22px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            border: none;
-            transition: transform 0.15s ease, opacity 0.15s ease;
-        }
-
-        a.btn:hover,
-        button:hover {
-            opacity: 0.92;
-            transform: translateY(-1px);
-        }
-
-        a.download-btn {
-            background: #F038FF;
-            color: #141B41;
-        }
-
-        button.back-btn {
-            background: #28357a;
-            color: #fff;
-        }
-    </style>
 </head>
 
-<body>
+<body class="download-page">
     <h1>Готове зображення</h1>
     <img id="resultImg" alt="Оброблене зображення" />
     <p id="statusText"></p>
@@ -80,25 +18,7 @@
         <button type="button" class="back-btn" onclick="window.location.href='index.html'">На головну</button>
     </div>
 
-    <script>
-        const resultData = sessionStorage.getItem('processedImage');
-        const downloadName = sessionStorage.getItem('processedFileName') || 'enhanced.png';
-
-        const resultImg = document.getElementById('resultImg');
-        const downloadLink = document.getElementById('downloadLink');
-        const statusText = document.getElementById('statusText');
-
-        if (resultData) {
-            resultImg.src = resultData;
-            downloadLink.href = resultData;
-            downloadLink.download = downloadName;
-            statusText.textContent = `Файл готовий: ${downloadName}`;
-        } else {
-            statusText.textContent = 'Оброблене зображення не знайдено.';
-            downloadLink.style.pointerEvents = 'none';
-            downloadLink.style.opacity = '0.5';
-        }
-    </script>
+    <script src="script.js"></script>
 </body>
 
 </html>
