@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Скачать результат — Just Better Images</title>
+    <title>Завантажити результат — Just Better Images</title>
     <style>
         * {
             box-sizing: border-box;
@@ -49,6 +49,13 @@
             text-decoration: none;
             cursor: pointer;
             border: none;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        a.btn:hover,
+        button:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
         }
 
         a.download-btn {
@@ -65,11 +72,12 @@
 
 <body>
     <h1>Готове зображення</h1>
-    <img id="resultImg" alt="Обработанное изображение" />
+    <img id="resultImg" alt="Оброблене зображення" />
     <p id="statusText"></p>
 
     <div class="btns">
         <a id="downloadLink" class="btn download-btn" download="enhanced.png">Завантажити зображення</a>
+        <button type="button" class="back-btn" onclick="window.location.href='index.html'">На головну</button>
     </div>
 
     <script>
@@ -84,9 +92,9 @@
             resultImg.src = resultData;
             downloadLink.href = resultData;
             downloadLink.download = downloadName;
-            statusText.textContent = `Файл готов: ${downloadName}`;
+            statusText.textContent = `Файл готовий: ${downloadName}`;
         } else {
-            statusText.textContent = 'Обработанное изображение не найдено.';
+            statusText.textContent = 'Оброблене зображення не знайдено.';
             downloadLink.style.pointerEvents = 'none';
             downloadLink.style.opacity = '0.5';
         }

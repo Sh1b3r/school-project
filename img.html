@@ -20,7 +20,6 @@
             color: #F5F6FA;
         }
 
-        /* Сайдбар */
         .sidebar {
             width: 300px;
             padding: 20px;
@@ -82,6 +81,12 @@
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        button:hover:not(:disabled) {
+            opacity: 0.92;
+            transform: translateY(-1px);
         }
 
         #applyBtn {
@@ -94,7 +99,6 @@
             color: #141B41;
         }
 
-        /* Основная область */
         .workspace {
             flex: 1;
             padding: 24px;
@@ -122,7 +126,7 @@
 
 <body>
     <aside class="sidebar">
-        <h2>Налаштунки покращення</h2>
+        <h2>Налаштування покращення</h2>
         <div class="group">
             <label class="title" for="resolutionSelect">Роздільна здатність (по висоті)</label>
             <select id="resolutionSelect">
@@ -143,7 +147,7 @@
 
             <label class="check">
                 <input type="checkbox" id="softDenoise" />
-                Легке сглажування шуму
+                Легке зглажування шуму
             </label>
 
             <label class="check">
@@ -152,10 +156,9 @@
             </label>
         </div>
 
-        <!-- Интенсивность резкости / контраста -->
         <div class="group">
             <label class="title" for="sharpnessRange">
-                Сила різкости/контрасту: <span id="sharpnessValue">115%</span>
+                Сила різкості/контрасту: <span id="sharpnessValue">115%</span>
             </label>
             <input id="sharpnessRange" type="range" min="100" max="160" value="115" />
         </div>
@@ -167,7 +170,7 @@
     </aside>
 
     <main class="workspace">
-        <div class="meta" id="infoText">Загрузка зображення...</div>
+        <div class="meta" id="infoText">Завантаження зображення...</div>
         <canvas id="previewCanvas"></canvas>
     </main>
 
@@ -190,7 +193,7 @@
         const sourceImg = new Image();
 
         if (!srcData) {
-            infoText.textContent = 'Картинка не найдена. Вернитесь на главную и выберите файл.';
+            infoText.textContent = 'Зображення не знайдено. Поверніться на головну та оберіть файл.';
             goDownloadBtn.disabled = true;
         } else {
             sourceImg.onload = () => renderProcessed();
@@ -204,7 +207,7 @@
         function renderProcessed() {
             if (!sourceImg.complete || !sourceImg.naturalWidth) return;
 
-            const targetHeight = Number(resolutionSelect.value); // например, 1440
+            const targetHeight = Number(resolutionSelect.value);
             const aspectRatio = sourceImg.naturalWidth / sourceImg.naturalHeight;
             const targetWidth = Math.round(targetHeight * aspectRatio);
 
@@ -215,7 +218,6 @@
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = hqSmooth.checked ? 'high' : 'low';
 
-            // Комбинация фильтров Canvas (сглаживание шума + контраст/чёткость)
             const filters = [];
             if (softDenoise.checked) {
                 filters.push('blur(0.4px)');
@@ -230,7 +232,7 @@
             ctx.restore();
 
             infoText.textContent =
-                `Исходник: ${sourceImg.naturalWidth}×${sourceImg.naturalHeight} → ` +
+                `Оригінал: ${sourceImg.naturalWidth}×${sourceImg.naturalHeight} → ` +
                 `Результат: ${targetWidth}×${targetHeight} (${targetHeight}p)`;
         }
 
@@ -249,7 +251,7 @@
                 sessionStorage.setItem('processedFileName', `enhanced_${targetHeightLabel()}_${fileName.replace(/\.[^.]+$/, '')}.png`);
                 window.location.href = 'download.html';
             } catch (err) {
-                alert('Изображение слишком большое для локального переноса через sessionStorage. Попробуйте меньшее разрешение (например, 720p или 1080p).');
+                alert('Зображення занадто велике для локального перенесення. Спробуйте меншу роздільну здатність (наприклад, 720p або 1080p).');
             }
         });
 
